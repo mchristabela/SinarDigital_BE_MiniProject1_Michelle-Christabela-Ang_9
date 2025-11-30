@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Your Moods</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Your Mood Logs</h1>
+    <div id="mood-list"></div>
+    <a class="button" href="index.html">Back to Home</a>
+  </div>
+
+  <script>
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    fetch("/api/moods")
+        .then(res => {
+            if (!res.ok) throw new Error('Network response was not ok');
+            return res.json();
+        })
+    .then(data => {
+        const container = document.getElementById("mood-list");
+        if (!data?.moods?.length) {
+        container.innerHTML = "<p>No moods logged yet.</p>";
+        return;
+        }
+        container.innerHTML = data.moods.map(m => `
+        <div class="card">
+            <div class="date">${escapeHtml(m.date)}</div>
+            <h3>${escapeHtml(m.mood)}</h3>
+            <p>${escapeHtml(m.reason)}</p>
+        </div>
+        `).join("");
+    })
+    .catch(err => {
+        console.error("Error:", err);
+        document.getElementById("mood-list").innerHTML = 
+        "<p>Failed to load moods. Please try again.</p>";
+    });
+  </script>
+</body>
+</html>
